@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora de Troco - V10 Comercial Responsivo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f6f9; color: #333; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; gap: 15px; flex-wrap: wrap; }
+
+        /* AUTH */
+        .auth-container { background-color: #fff; width: 100%; max-width: 400px; margin: 30px auto; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); border: 1px solid #e1e6eb; overflow: hidden; display: none; }
+        .auth-header { background-color: #1e293b; color: white; padding: 25px; text-align: center; }
+        .auth-header h2 { font-size: 22px; font-weight: 600; }
+        .auth-header p { font-size: 13px; color: #94a3b8; margin-top: 5px; }
+        .auth-content { padding: 20px; }
+
+        /* APP */
+        .app-wrapper { display: none; width: 100%; max-width: 1200px; flex-direction: column; gap: 15px; }
+        .app-wrapper.authenticated { display: flex; }
+        .user-logged-info { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e1e6eb; }
+        .user-logged-info span { font-size: 13px; color: #475569; }
+        .btn-logout { background-color: #ef4444; color: white; width: auto; padding: 6px 12px; margin: 0; font-size: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+        /* ABAS */
+        .nav-tabs { width: 100%; display: flex; gap: 4px; overflow-x: auto; }
+        .tab-button { background-color: #e2e8f0; color: #475569; padding: 12px 15px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 8px 8px 0 0; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 14px; flex: 1; text-align: center; transition: all 0.2s; }
+        .tab-button.active { background-color: #fff; color: #1e293b; border-top: 4px solid #28a745; padding-bottom: 13px; }
+
+        /* LAYOUT */
+        .main-wrapper { display: flex; gap: 15px; width: 100%; align-items: flex-start; }
+        .container { background-color: #fff; flex: 1.4; border-radius: 0 12px 12px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #e1e6eb; display: none; }
+        .container.active { display: block; }
+        .header { background-color: #1e293b; color: #fff; padding: 18px; text-align: center; }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+        .content { padding: 15px; }
+
+        /* FORMS */
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: flex; gap: 10px; }
+        .form-row .form-group { flex: 1; }
+        label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; outline: none; background-color: #fff; }
+        input:focus, select:focus { border-color: #28a745; }
+
+        /* BOTÕES */
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 2px; transition: background-color 0.2s; }
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-save { background-color: #28a745; color: white; }
+        .btn-withdrawal { background-color: #dc3545; color: white; }
+        .btn-refund { background-color: #ffc107; color: #212529; }
+        .btn-discount { background-color: #17a2b8; color: white; }
+        .btn-config { background-color: #6c757d; color: white; }
+        .btn-auth { background-color: #28a745; color: white; margin-top: 10px; }
+
+        /* LISTAS */
+        .items-section { margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+        .items-list { list-style: none; max-height: 180px; overflow-y: auto; border: 1px solid #f1f5f9; background-color: #f8fafc; border-radius: 6px; margin-bottom: 10px; }
+        .items-list li { padding: 10px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .total-display { font-size: 20px; font-weight: 700; color: #1e293b; text-align: right; margin-bottom: 12px; }
+        .resultado { margin-top: 12px; font-weight: bold; background: #f8f9fa; padding: 12px; border-left: 5px solid #28a745; font-size: 16px; text-align: center; display: none; border-radius: 4px; }
+        .manage-list { margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 6px; max-height: 180px; overflow-y: auto; background: #f8fafc; }
+        .manage-item { padding: 10px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        .btn-delete { background-color: #dc3545; color: white; padding: 5px 8px; font-size: 11px; width: auto; margin: 0; border-radius: 4px; }
+        .extrato-header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; margin-top: 12px; }
+        .btn-print-extrato { background-color: #007bff; color: white; width: auto; padding: 6px 12px; font-size: 12px; margin: 0; border-radius: 4px; }
+
+        /* CARDS FINANCEIROS */
+        .finance-grid { display: flex; gap: 10px; margin-bottom: 15px; }
+        .finance-card { flex: 1; padding: 15px; border-radius: 8px; color: white; text-align: center; }
+        .card-entradas { background-color: #28a745; }
+        .card-saidas { background-color: #dc3545; }
+        .card-saldo { background-color: #007bff; }
+        .card-descontos { background-color: #17a2b8; }
+        .finance-card h4 { font-size: 12px; text-transform: uppercase; margin-bottom: 5px; opacity: 0.9; }
+        .finance-card p { font-size: 18px; font-weight: bold; }
+
+        /* LOADING */
+        #loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; gap: 14px; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #28a745; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading-overlay p { font-size: 14px; color: #475569; }
+
+        /* SYNC */
+        .sync-badge { font-size: 11px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+        .sync-badge.offline { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; gap: 10px; }
+            .main-wrapper { flex-direction: column; gap: 15px; }
+            .container { flex: none; width: 100%; border-radius: 0 0 12px 12px; }
+            .finance-grid { flex-direction: column; gap: 8px; }
+            input, select { font-size: 16px; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+        @media print {
+            body { background: white; color: black; padding: 0; }
+            .auth-container, #tela-master, .user-logged-info, .nav-tabs, #aba-caixa, #aba-config, #aba-descontos, #aba-operadores, .header, .btn-print-extrato, .btn-delete, input, select, button, #loading-overlay { display: none !important; }
+            #sistema-principal, .main-wrapper, #aba-fluxo, .container { display: block !important; width: 100% !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+            .finance-card { color: black !important; border: 1px solid #ccc !important; background: none !important; margin-bottom: 10px; }
+            .manage-list { max-height: none !important; overflow: visible !important; }
+            .manage-item { border-bottom: 1px solid #000 !important; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <p>Conectando ao sistema...</p>
+</div>
+
+<!-- ===== TELA LOGIN ===== -->
+<div id="tela-login" class="auth-container">
+    <div class="auth-header">
+        <h2>Acesso ao Sistema</h2>
+        <p>Calculadora de Troco & Caixa - V10</p>
+    </div>
+    <div class="auth-content">
+        <div id="erro-login" style="display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:10px;margin-bottom:12px;font-size:13px;color:#991b1b;"></div>
+        <div class="form-group">
+            <label>E-mail:</label>
+            <input type="email" id="login-email" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')fazerLogin()">
+        </div>
+        <div class="form-group">
+            <label>Senha:</label>
+            <input type="password" id="login-senha" placeholder="******" onkeydown="if(event.key==='Enter')fazerLogin()">
+        </div>
+        <button class="btn-auth" id="btn-login" onclick="fazerLogin()">Entrar no Caixa</button>
+        <p style="text-align:center;margin-top:14px;font-size:13px;color:#64748b;">
+            Não tem conta? <a href="#" onclick="mostrarTela('cadastro');return false;" style="color:#28a745;font-weight:600;text-decoration:none;">Cadastre-se</a>
+        </p>
+    </div>
+</div>
+
+<!-- ===== TELA CADASTRO ===== -->
+<div id="tela-cadastro" class="auth-container">
+    <div class="auth-header" style="background:#166534;">
+        <h2>Criar Conta</h2>
+        <p>Calculadora de Troco & Caixa - V10</p>
+    </div>
+    <div class="auth-content">
+        <div id="erro-cadastro" style="display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:10px;margin-bottom:12px;font-size:13px;color:#991b1b;"></div>
+        <div id="ok-cadastro" style="display:none;background:#dcfce7;border:1px solid #86efac;border-radius:6px;padding:10px;margin-bottom:12px;font-size:13px;color:#166534;"></div>
+        <div class="form-group">
+            <label>E-mail:</label>
+            <input type="email" id="cad-email" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+            <label>Senha (mín. 6 caracteres):</label>
+            <input type="password" id="cad-senha" placeholder="******">
+        </div>
+        <div class="form-group">
+            <label>Confirmar Senha:</label>
+            <input type="password" id="cad-senha2" placeholder="******">
+        </div>
+        <button class="btn-auth" id="btn-cadastrar" onclick="fazerCadastro()" style="background:#166534;">Criar Minha Conta</button>
+        <p style="text-align:center;margin-top:14px;font-size:13px;color:#64748b;">
+            Já tem conta? <a href="#" onclick="mostrarTela('login');return false;" style="color:#28a745;font-weight:600;text-decoration:none;">Fazer login</a>
+        </p>
+    </div>
+</div>
+
+<!-- ===== TELA SENHA MASTER (primeiro acesso) ===== -->
+<div id="tela-master" class="auth-container">
+    <div class="auth-header" style="background:#92400e;">
+        <h2>⚙️ Configuração Inicial</h2>
+        <p>Defina sua senha master antes de entrar</p>
+    </div>
+    <div class="auth-content">
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:10px;margin-bottom:14px;font-size:13px;color:#92400e;">
+            🔒 A <strong>senha master</strong> protege descontos, devoluções e remoção de operadores. Guarde bem!
+        </div>
+        <div id="erro-master" style="display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:10px;margin-bottom:12px;font-size:13px;color:#991b1b;"></div>
+        <div class="form-group">
+            <label>Defina sua Senha Master (mín. 4 caracteres):</label>
+            <input type="password" id="master-nova" placeholder="Mínimo 4 caracteres">
+        </div>
+        <div class="form-group">
+            <label>Confirme a Senha Master:</label>
+            <input type="password" id="master-nova2" placeholder="Repita a senha">
+        </div>
+        <button class="btn-auth" id="btn-master" onclick="salvarMasterInicial()" style="background:#92400e;">✅ Salvar e Entrar no Sistema</button>
+    </div>
+</div>
+
+<!-- ===== SISTEMA PRINCIPAL ===== -->
+<div id="sistema-principal" class="app-wrapper">
+    <div class="user-logged-info">
+        <span>Operador: <strong id="txt-usuario-logado"></strong><span id="sync-badge" class="sync-badge">● Online</span></span>
+        <button class="btn-logout" onclick="fazerLogout()">🚪 Sair</button>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-button active" id="btn-tab-caixa"      onclick="switchTab('caixa')">🛒 Caixa</button>
+        <button class="tab-button"        id="btn-tab-fluxo"      onclick="switchTab('fluxo')">📊 Fluxo de Caixa</button>
+        <button class="tab-button"        id="btn-tab-descontos"  onclick="switchTab('descontos')">🏷️ Descontos</button>
+        <button class="tab-button"        id="btn-tab-operadores" onclick="switchTab('operadores')">👥 Operadores</button>
+        <button class="tab-button"        id="btn-tab-config"     onclick="switchTab('config')">⚙️ Configurações</button>
+    </div>
+
+    <div class="main-wrapper">
+
+        <!-- ABA CAIXA -->
+        <div id="aba-caixa" class="container active">
+            <div class="header"><h1 id="txt-nome-mercado-caixa">Minha Loja</h1><p>Frente de Caixa / Vendas</p></div>
+            <div class="content">
+                <div class="form-group">
+                    <label>Selecionar Produto Cadastrado:</label>
+                    <select id="select-produtos-cadastrados" onchange="autoPreencherProduto()">
+                        <option value="">-- Escolha um produto ou digite manual --</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nome do Produto:</label><input type="text" id="produto" placeholder="Ex: Arroz"></div>
+                    <div class="form-group"><label>Preço (R$):</label><input type="number" id="preco" step="0.01" placeholder="0.00"></div>
+                </div>
+                <div class="form-group">
+                    <label>Quantidade:</label>
+                    <input type="number" id="quantidade" min="1" value="1" placeholder="1">
+                </div>
+                <button class="btn-add" onclick="adicionarProduto()">Adicionar Produto</button>
+                <div class="items-section">
+                    <h3>Itens da Venda:</h3>
+                    <ul id="lista-itens" class="items-list"></ul>
+                    <div class="total-display"><strong>Total: R$ <span id="valor-total">0.00</span></strong></div>
+                    <button class="btn-save" id="btn-salvar" style="margin-bottom:7px;" onclick="finalizarCompraFrenteCaixa()" disabled>💰 Finalizar Compra</button>
+                    <div style="display:flex;gap:5px;">
+                        <button class="btn-withdrawal" onclick="realizarRetiradaFrenteCaixa()">💸 Sangria</button>
+                        <button class="btn-refund"     onclick="realizarDevolucaoFrenteCaixa()">↩️ Devolução 🔒</button>
+                        <button class="btn-discount"   onclick="realizarDescontoFrenteCaixa()">🏷️ Desconto 🔒</button>
+                    </div>
+                </div>
+                <div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Forma de Pagamento:</label>
+                            <select id="forma-pagamento" onchange="ajustarFluxoFormaPagamento()">
+                                <option value="Dinheiro">💵 Dinheiro</option>
+                                <option value="Pix">📱 Pix</option>
+                                <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
+                                <option value="Cartão de Débito">💳 Cartão de Débito</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Pago (R$):</label>
+                            <input type="number" id="valor-pago" step="0.01" placeholder="0.00" oninput="calcularTrocoAutomatico()">
+                        </div>
+                    </div>
+                </div>
+                <div id="resultado" class="resultado"></div>
+            </div>
+        </div>
+
+        <!-- ABA FLUXO -->
+        <div id="aba-fluxo" class="container">
+            <div class="header" style="background:#343a40;"><h1>Fluxo de Caixa Diário</h1><p>Entradas, Saídas e Vendas</p></div>
+            <div class="content">
+                <div class="finance-grid">
+                    <div class="finance-card card-entradas"><h4>Entradas</h4><p>R$ <span id="txt-total-entradas">0.00</span></p></div>
+                    <div class="finance-card card-saidas"><h4>Saídas</h4><p>R$ <span id="txt-total-saidas">0.00</span></p></div>
+                    <div class="finance-card card-saldo"><h4>Saldo</h4><p>R$ <span id="txt-saldo-caixa">0.00</span></p></div>
+                </div>
+                <div style="background:#f8f9fa;padding:12px;border-radius:8px;margin-bottom:15px;border:1px solid #dee2e6;">
+                    <h3 style="font-size:13px;margin-bottom:8px;color:#333;">📝 Lançamento Manual</h3>
+                    <div class="form-group"><label>Descrição/Motivo:</label><input type="text" id="fluxo-descricao" placeholder="Ex: Aporte, Luz"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Tipo:</label>
+                            <select id="fluxo-tipo">
+                                <option value="Entrada">🟢 Entrada (+)</option>
+                                <option value="Saída">🔴 Saída (-)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Valor (R$):</label><input type="number" id="fluxo-valor" step="0.01" placeholder="0.00"></div>
+                    </div>
+                    <button class="btn-config" style="background:#495057;margin-top:5px;" onclick="registrarLancamentoManual()">Confirmar Movimentação</button>
+                </div>
+                <div class="extrato-header-box">
+                    <h3 style="font-size:13px;color:#333;">📋 Extrato de Movimentações</h3>
+                    <button class="btn-print-extrato" onclick="window.print()">🖨️ Imprimir</button>
+                </div>
+                <div class="manage-list" id="lista-movimentacoes-caixa" style="max-height:200px;"></div>
+            </div>
+        </div>
+
+        <!-- ABA DESCONTOS -->
+        <div id="aba-descontos" class="container">
+            <div class="header" style="background:#17a2b8;"><h1>🏷️ Relatório de Descontos Concedidos</h1><p>Controle de valores descontados</p></div>
+            <div class="content">
+                <div style="display:flex;justify-content:center;margin-bottom:15px;">
+                    <div class="finance-card card-descontos" style="max-width:300px;width:100%;"><h4>Total Descontado</h4><p>R$ <span id="txt-total-descontos-aba">0.00</span></p></div>
+                </div>
+                <h3 style="font-size:13px;margin-bottom:8px;color:#333;">📋 Registro de Descontos</h3>
+                <div class="manage-list" id="lista-exclusiva-descontos" style="max-height:250px;"></div>
+            </div>
+        </div>
+
+        <!-- ABA OPERADORES -->
+        <div id="aba-operadores" class="container">
+            <div class="header" style="background:#4f46e5;"><h1>👥 Cadastro de Operadores</h1><p>Gerenciamento interno de usuários do caixa</p></div>
+            <div class="content">
+                <div style="background:#f8fafc;padding:15px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:15px;">
+                    <h3 style="font-size:14px;margin-bottom:10px;color:#1e293b;">➕ Adicionar Novo Operador</h3>
+                    <div class="form-group"><label>E-mail do Operador:</label><input type="email" id="novo-op-email" placeholder="operador@email.com"></div>
+                    <div class="form-group"><label>Definir Senha de Acesso (mín. 6 caracteres):</label><input type="password" id="novo-op-senha" placeholder="Mínimo 6 caracteres"></div>
+                    <div class="form-group"><label>Confirmação - Senha Master Admin: 🔒</label><input type="password" id="novo-op-auth-master" placeholder="Digite a senha master para autorizar"></div>
+                    <button class="btn-add" style="background:#4f46e5;" onclick="cadastrarNovoOperadorInterno()">Salvar e Ativar Operador</button>
+                </div>
+                <h3 style="font-size:13px;color:#333;margin-top:10px;">📋 Operadores Registrados</h3>
+                <div class="manage-list" id="lista-operadores-ativos"></div>
+            </div>
+        </div>
+
+        <!-- ABA CONFIG -->
+        <div id="aba-config" class="container">
+            <div class="header" style="background:#6c757d;"><h1>Painel de Configuração</h1><p>Gerencie o Estabelecimento e Estoque</p></div>
+            <div class="content">
+                <div style="background:#fff3cd;padding:12px;border-radius:8px;margin-bottom:15px;border:1px solid #ffeeba;">
+                    <h3 style="font-size:13px;color:#856404;">🔐 Senha do Administrador (Master)</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Senha Atual:</label><input type="password" id="cfg-senha-admin-atual"></div>
+                        <div class="form-group"><label>Nova Senha Master:</label><input type="password" id="cfg-senha-admin-nova"></div>
+                    </div>
+                    <button class="btn-config" style="background:#e0a800;color:#212529;margin-top:5px;" onclick="salvarSenhaAdministrador()">💾 Alterar Senha</button>
+                </div>
+                <div style="background:#f8f9fa;padding:12px;border-radius:8px;margin-bottom:15px;border:1px solid #dee2e6;">
+                    <h3 style="font-size:13px;color:#333;">🏢 Identificação</h3>
+                    <div class="form-group"><label>Nome do Mercado:</label><input type="text" id="cfg-nome-mercado"></div>
+                    <button class="btn-config" onclick="salvarConfigMercado()">Atualizar Nome</button>
+                </div>
+                <div style="background:#f8f9fa;padding:12px;border-radius:8px;border:1px solid #dee2e6;">
+                    <h3 style="font-size:13px;color:#333;">📦 Cadastrar Produtos</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Nome:</label><input type="text" id="cad-nome-produto"></div>
+                        <div class="form-group"><label>Preço Fixado:</label><input type="number" id="cad-preco-produto" step="0.01"></div>
+                    </div>
+                    <button class="btn-add" onclick="cadastrarProdutoMemoria()">💾 Salvar na Memória</button>
+                    <div class="manage-list" id="lista-produtos-gerenciador" style="margin-top:10px;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+// ── FIREBASE ──────────────────────────────────────────────────────────────────
+firebase.initializeApp({
+    apiKey: "AIzaSyBJkVpM2wkn0yl8C4iExWoxqMv54xoI1a4",
+    authDomain: "frente-de-caixa-87231.firebaseapp.com",
+    projectId: "frente-de-caixa-87231",
+    storageBucket: "frente-de-caixa-87231.firebasestorage.app",
+    messagingSenderId: "968685734355",
+    appId: "1:968685734355:web:a00e2d5e8326195430c726"
+});
+var db   = firebase.firestore();
+var auth = firebase.auth();
+
+// Persistência offline — garante que dados aparecem mesmo após reload
+db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+    console.log('Persistência offline não disponível:', err.code);
+});
+
+// ── ESTADO ────────────────────────────────────────────────────────────────────
+var usuarioAtual        = null;
+var lojaId              = null;
+var senhaMaster         = null;
+var nomeMercado         = 'Minha Loja';
+var produtosCadastrados = [];
+var movimentacoesCaixa  = [];
+var descontosConcedidos = [];
+var totalGeral          = 0;
+var descontoAplicado    = 0;
+var itensAtuais         = [];
+var _unsubConfig        = null;
+var _unsubProds         = null;
+var _unsubMovs          = null;
+
+// ── TELAS ─────────────────────────────────────────────────────────────────────
+function mostrarTela(qual) {
+    ['tela-login','tela-cadastro','tela-master'].forEach(function(id) {
+        document.getElementById(id).style.display = 'none';
+    });
+    document.getElementById('sistema-principal').classList.remove('authenticated');
+    if (qual) document.getElementById('tela-' + qual).style.display = 'block';
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+auth.onAuthStateChanged(function(user) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    if (user) {
+        usuarioAtual = user.email;
+        lojaId       = user.uid;
+        // Garante que o doc da loja e usuario existam antes de entrar
+        var lojaRef    = db.collection('lojas').doc(lojaId);
+        var usuarioRef = db.collection('usuarios').doc(user.uid);
+        Promise.all([lojaRef.get(), usuarioRef.get()]).then(function(results) {
+            var lojaDoc    = results[0];
+            var usuarioDoc = results[1];
+            var promessas  = [];
+            if (!usuarioDoc.exists) {
+                promessas.push(usuarioRef.set({ email: usuarioAtual, lojaId: lojaId, criadoEm: new Date() }));
+            }
+            if (!lojaDoc.exists) {
+                promessas.push(lojaRef.set({ nomeMercado: 'Minha Loja', senhaMaster: 'PRIMEIRO_ACESSO', criadoEm: new Date() }));
+            }
+            return Promise.all(promessas).then(function() {
+                return lojaRef.get();
+            });
+        }).then(function(lojaDoc) {
+            var sm = lojaDoc.data().senhaMaster;
+            if (!sm || sm === 'PRIMEIRO_ACESSO') {
+                mostrarTela('master');
+            } else {
+                abrirSistema();
+            }
+        }).catch(function(e) {
+            console.error('Erro boot:', e);
+            mostrarTela('login');
+        });
+    } else {
+        mostrarTela('login');
+    }
+});
+
+function abrirSistema() {
+    mostrarTela(null);
+    document.getElementById('txt-usuario-logado').innerText = usuarioAtual;
+    document.getElementById('sistema-principal').classList.add('authenticated');
+    iniciarListeners();
+    switchTab('caixa');
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function fazerLogin() {
+    var email  = document.getElementById('login-email').value.trim().toLowerCase();
+    var senha  = document.getElementById('login-senha').value;
+    var errDiv = document.getElementById('erro-login');
+    errDiv.style.display = 'none';
+    if (!email || !senha) { errDiv.innerText = '❌ Preencha e-mail e senha!'; errDiv.style.display = 'block'; return; }
+    var btn = document.getElementById('btn-login');
+    btn.innerText = 'Entrando...'; btn.disabled = true;
+    auth.signInWithEmailAndPassword(email, senha).catch(function() {
+        errDiv.innerText = '❌ E-mail ou senha incorretos!';
+        errDiv.style.display = 'block';
+        btn.innerText = 'Entrar no Caixa'; btn.disabled = false;
+    });
+}
+
+// ── CADASTRO ──────────────────────────────────────────────────────────────────
+function fazerCadastro() {
+    var email  = document.getElementById('cad-email').value.trim().toLowerCase();
+    var senha  = document.getElementById('cad-senha').value;
+    var senha2 = document.getElementById('cad-senha2').value;
+    var errDiv = document.getElementById('erro-cadastro');
+    var okDiv  = document.getElementById('ok-cadastro');
+    errDiv.style.display = 'none'; okDiv.style.display = 'none';
+    if (!email || !senha || !senha2) { errDiv.innerText = '❌ Preencha todos os campos!'; errDiv.style.display = 'block'; return; }
+    if (senha.length < 6)            { errDiv.innerText = '❌ Senha mínima: 6 caracteres!'; errDiv.style.display = 'block'; return; }
+    if (senha !== senha2)            { errDiv.innerText = '❌ As senhas não coincidem!'; errDiv.style.display = 'block'; return; }
+    var btn = document.getElementById('btn-cadastrar');
+    btn.innerText = 'Criando conta...'; btn.disabled = true;
+    auth.createUserWithEmailAndPassword(email, senha).then(function(cred) {
+        var uid = cred.user.uid;
+        return Promise.all([
+            db.collection('usuarios').doc(uid).set({ email: email, lojaId: uid, criadoEm: new Date() }),
+            db.collection('lojas').doc(uid).set({ nomeMercado: 'Minha Loja', senhaMaster: 'PRIMEIRO_ACESSO', criadoEm: new Date() })
+        ]);
+    }).then(function() {
+        btn.innerText = 'Criar Minha Conta'; btn.disabled = false;
+        // onAuthStateChanged redireciona automaticamente
+    }).catch(function(e) {
+        btn.innerText = 'Criar Minha Conta'; btn.disabled = false;
+        errDiv.innerText = e.code === 'auth/email-already-in-use' ? '❌ E-mail já cadastrado!' : '❌ ' + e.message;
+        errDiv.style.display = 'block';
+    });
+}
+
+// ── SENHA MASTER INICIAL ──────────────────────────────────────────────────────
+function salvarMasterInicial() {
+    var nova   = document.getElementById('master-nova').value.trim();
+    var nova2  = document.getElementById('master-nova2').value.trim();
+    var errDiv = document.getElementById('erro-master');
+    errDiv.style.display = 'none';
+    if (!nova || !nova2)  { errDiv.innerText = '❌ Preencha os dois campos!'; errDiv.style.display = 'block'; return; }
+    if (nova.length < 4)  { errDiv.innerText = '❌ Mínimo 4 caracteres!';    errDiv.style.display = 'block'; return; }
+    if (nova !== nova2)   { errDiv.innerText = '❌ As senhas não coincidem!'; errDiv.style.display = 'block'; return; }
+    var btn = document.getElementById('btn-master');
+    btn.innerText = 'Salvando...'; btn.disabled = true;
+    db.collection('lojas').doc(lojaId).update({ senhaMaster: nova }).then(function() {
+        btn.innerText = 'Salvar e Entrar no Sistema'; btn.disabled = false;
+        document.getElementById('master-nova').value  = '';
+        document.getElementById('master-nova2').value = '';
+        abrirSistema();
+    }).catch(function(e) {
+        btn.innerText = 'Salvar e Entrar no Sistema'; btn.disabled = false;
+        errDiv.innerText = '❌ Erro: ' + e.message; errDiv.style.display = 'block';
+    });
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────────────────────
+function fazerLogout() {
+    cancelarListeners();
+    auth.signOut();
+    usuarioAtual = null; lojaId = null; senhaMaster = null;
+    itensAtuais = []; totalGeral = 0; descontoAplicado = 0;
+    movimentacoesCaixa = []; descontosConcedidos = [];
+    resetarCalculadoraAtual();
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-senha').value = '';
+    document.getElementById('btn-login').innerText = 'Entrar no Caixa';
+    document.getElementById('btn-login').disabled = false;
+}
+
+// ── LISTENERS TEMPO REAL ──────────────────────────────────────────────────────
+function iniciarListeners() {
+    var lojaRef = db.collection('lojas').doc(lojaId);
+
+    // Config — sincroniza nome e senha master em tempo real
+    _unsubConfig = lojaRef.onSnapshot(function(doc) {
+        if (doc.exists) {
+            senhaMaster = doc.data().senhaMaster || '';
+            nomeMercado = doc.data().nomeMercado || 'Minha Loja';
+            document.getElementById('txt-nome-mercado-caixa').innerText = nomeMercado;
+            document.getElementById('cfg-nome-mercado').value = nomeMercado;
+        }
+        setSyncBadge(true);
+    }, function() { setSyncBadge(false); });
+
+    // Produtos — tempo real
+    _unsubProds = lojaRef.collection('produtos').onSnapshot(function(snap) {
+        produtosCadastrados = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+        produtosCadastrados.sort(function(a,b) { return a.nome.localeCompare(b.nome); });
+        atualizarComponentesProdutos();
+    });
+
+    // Movimentações — tempo real (todas da loja, para que dono veja tudo)
+    _unsubMovs = lojaRef.collection('movimentacoes')
+        .onSnapshot(function(snap) {
+            movimentacoesCaixa  = [];
+            descontosConcedidos = [];
+            snap.docs.forEach(function(d) {
+                var obj = Object.assign({ id: d.id }, d.data());
+                if (obj.tipo === 'Desconto') descontosConcedidos.push(obj);
+                else movimentacoesCaixa.push(obj);
+            });
+            // Ordena por data decrescente em memória
+            movimentacoesCaixa.sort(function(a,b) {
+                var ta = a.timestamp ? a.timestamp.toMillis() : 0;
+                var tb = b.timestamp ? b.timestamp.toMillis() : 0;
+                return tb - ta;
+            });
+            atualizarFluxoCaixa();
+            atualizarAbaDescontos();
+        });
+
+    atualizarListaOperadores();
+}
+
+function cancelarListeners() {
+    if (_unsubConfig) { _unsubConfig(); _unsubConfig = null; }
+    if (_unsubProds)  { _unsubProds();  _unsubProds  = null; }
+    if (_unsubMovs)   { _unsubMovs();   _unsubMovs   = null; }
+}
+
+function setSyncBadge(online) {
+    var b = document.getElementById('sync-badge');
+    if (!b) return;
+    b.className = 'sync-badge' + (online ? '' : ' offline');
+    b.innerText = online ? '● Online' : '● Offline';
+}
+
+function salvarMovimentacao(dados) {
+    return db.collection('lojas').doc(lojaId).collection('movimentacoes').add(
+        Object.assign({}, dados, {
+            operadorEmail: usuarioAtual,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            data: new Date().toLocaleString('pt-BR')
+        })
+    );
+}
+
+// ── SENHA MASTER ──────────────────────────────────────────────────────────────
+function getSenhaAdministrador() { return senhaMaster; }
+
+function salvarSenhaAdministrador() {
+    var atual = document.getElementById('cfg-senha-admin-atual').value.trim();
+    var nova  = document.getElementById('cfg-senha-admin-nova').value.trim();
+    if (!atual || !nova)       { alert('⚠️ Preencha os dois campos!'); return; }
+    if (atual !== senhaMaster) { alert('❌ Senha atual incorreta!'); return; }
+    if (nova.length < 4)       { alert('⚠️ Mínimo 4 caracteres!'); return; }
+    db.collection('lojas').doc(lojaId).update({ senhaMaster: nova }).then(function() {
+        document.getElementById('cfg-senha-admin-atual').value = '';
+        document.getElementById('cfg-senha-admin-nova').value = '';
+        alert('🔒 Senha Master alterada com sucesso!');
+    });
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+function salvarConfigMercado() {
+    var nome = document.getElementById('cfg-nome-mercado').value.trim();
+    if (!nome) return;
+    db.collection('lojas').doc(lojaId).update({ nomeMercado: nome }).then(function() { alert('Nome atualizado!'); });
+}
+
+// ── OPERADORES ────────────────────────────────────────────────────────────────
+function cadastrarNovoOperadorInterno() {
+    var email  = document.getElementById('novo-op-email').value.trim().toLowerCase();
+    var senha  = document.getElementById('novo-op-senha').value.trim();
+    var master = document.getElementById('novo-op-auth-master').value.trim();
+    if (!email || !senha || !master) { alert('❌ Preencha todos os campos!'); return; }
+    if (senha.length < 6)            { alert('⚠️ Senha mínima: 6 caracteres!'); return; }
+    if (master !== getSenhaAdministrador()) { alert('❌ Senha Master incorreta!'); return; }
+    auth.createUserWithEmailAndPassword(email, senha).then(function(cred) {
+        return Promise.all([
+            db.collection('usuarios').doc(cred.user.uid).set({ email: email, lojaId: lojaId, criadoPor: usuarioAtual, criadoEm: new Date() }),
+            db.collection('lojas').doc(cred.user.uid).set({ nomeMercado: nomeMercado, senhaMaster: senhaMaster, criadoEm: new Date() })
+        ]);
+    }).then(function() {
+        alert('🟢 Operador cadastrado com sucesso!');
+        document.getElementById('novo-op-email').value = '';
+        document.getElementById('novo-op-senha').value = '';
+        document.getElementById('novo-op-auth-master').value = '';
+        atualizarListaOperadores();
+    }).catch(function(e) {
+        alert(e.code === 'auth/email-already-in-use' ? '❌ E-mail já cadastrado!' : '❌ ' + e.message);
+    });
+}
+
+function removerOperadorInterno(uid, emailOp) {
+    if (emailOp === usuarioAtual) { alert('Você não pode remover a si mesmo!'); return; }
+    if (prompt('Senha Master para confirmar:') !== getSenhaAdministrador()) { alert('Senha incorreta!'); return; }
+    db.collection('usuarios').doc(uid).delete().then(function() { alert('Operador removido!'); atualizarListaOperadores(); });
+}
+
+function atualizarListaOperadores() {
+    var c = document.getElementById('lista-operadores-ativos');
+    c.innerHTML = '<div style="padding:10px;font-size:13px;color:#94a3b8;">Carregando...</div>';
+    db.collection('usuarios').where('lojaId', '==', lojaId).get().then(function(snap) {
+        c.innerHTML = '';
+        snap.docs.forEach(function(doc) {
+            var u = doc.data();
+            var div = document.createElement('div'); div.className = 'manage-item';
+            div.innerHTML = '<span>👤 <strong>' + u.email + '</strong></span>' +
+                (u.email !== usuarioAtual
+                    ? '<button class="btn-delete" onclick="removerOperadorInterno(\'' + doc.id + '\',\'' + u.email + '\')">Remover</button>'
+                    : '<span style="font-size:11px;color:#94a3b8">você</span>');
+            c.appendChild(div);
+        });
+    });
+}
+
+// ── PRODUTOS ──────────────────────────────────────────────────────────────────
+function cadastrarProdutoMemoria() {
+    var nome  = document.getElementById('cad-nome-produto').value.trim();
+    var preco = parseFloat(document.getElementById('cad-preco-produto').value);
+    if (!nome || isNaN(preco) || preco <= 0) return;
+    db.collection('lojas').doc(lojaId).collection('produtos').add({ nome: nome, preco: preco }).then(function() {
+        document.getElementById('cad-nome-produto').value  = '';
+        document.getElementById('cad-preco-produto').value = '';
+    });
+}
+
+function deletarProdutoMemoria(id) {
+    if (confirm('Remover permanentemente?'))
+        db.collection('lojas').doc(lojaId).collection('produtos').doc(id).delete();
+}
+
+function atualizarComponentesProdutos() {
+    var select = document.getElementById('select-produtos-cadastrados');
+    select.innerHTML = '<option value="">-- Escolha um produto ou digite manual --</option>';
+    var lista = document.getElementById('lista-produtos-gerenciador'); lista.innerHTML = '';
+    produtosCadastrados.forEach(function(p) {
+        var opt = document.createElement('option');
+        opt.value = JSON.stringify(p);
+        opt.innerText = p.nome + ' (R$ ' + p.preco.toFixed(2) + ')';
+        select.appendChild(opt);
+        var div = document.createElement('div'); div.className = 'manage-item';
+        div.innerHTML = '<span><strong>' + p.nome + '</strong> - R$ ' + p.preco.toFixed(2) + '</span>' +
+            '<button class="btn-delete" onclick="deletarProdutoMemoria(\'' + p.id + '\')">Remover</button>';
+        lista.appendChild(div);
+    });
+}
+
+function autoPreencherProduto() {
+    var v = document.getElementById('select-produtos-cadastrados').value;
+    if (!v) return;
+    var p = JSON.parse(v);
+    document.getElementById('produto').value = p.nome;
+    document.getElementById('preco').value   = p.preco.toFixed(2);
+}
+
+// ── CAIXA ─────────────────────────────────────────────────────────────────────
+function adicionarProduto() {
+    var nomeEl  = document.getElementById('produto');
+    var precoEl = document.getElementById('preco');
+    var qtdEl   = document.getElementById('quantidade');
+    var nome    = nomeEl.value.trim();
+    var preco   = parseFloat(precoEl.value);
+    var qtd     = parseInt(qtdEl.value) || 1;
+    if (!nome || isNaN(preco) || preco <= 0 || qtd < 1) return;
+    for (var i = 0; i < qtd; i++) {
+        itensAtuais.push({ id: Date.now() + Math.floor(Math.random() * 1000) + i, nome: nome, preco: preco });
+    }
+    recalcularListaEFiltrar();
+    nomeEl.value = ''; precoEl.value = ''; qtdEl.value = '1';
+    document.getElementById('select-produtos-cadastrados').value = '';
+    nomeEl.focus();
+}
+
+function removerProdutoDaVenda(idItem) {
+    itensAtuais = itensAtuais.filter(function(i) { return i.id !== idItem; });
+    recalcularListaEFiltrar();
+}
+
+function recalcularListaEFiltrar() {
+    var totalBruto = 0;
+    var lista = document.getElementById('lista-itens'); lista.innerHTML = '';
+    itensAtuais.forEach(function(item) {
+        totalBruto += item.preco;
+        var li = document.createElement('li');
+        li.innerHTML = '<span>' + item.nome + ' - R$ ' + item.preco.toFixed(2) + '</span>' +
+            '<button class="btn-delete" onclick="removerProdutoDaVenda(' + item.id + ')">Remover</button>';
+        lista.appendChild(li);
+    });
+    totalGeral = Math.max(0, totalBruto - descontoAplicado);
+    if (descontoAplicado > 0) {
+        document.getElementById('valor-total').innerHTML =
+            '<span style="text-decoration:line-through;color:#dc3545;font-size:13px;">R$ ' + totalBruto.toFixed(2) + '</span> R$ ' + totalGeral.toFixed(2);
+    } else {
+        document.getElementById('valor-total').innerText = totalGeral.toFixed(2);
+    }
+    document.getElementById('btn-salvar').disabled = (itensAtuais.length === 0);
+    ajustarFluxoFormaPagamento();
+    calcularTrocoAutomatico();
+}
+
+function ajustarFluxoFormaPagamento() {
+    var forma = document.getElementById('forma-pagamento').value;
+    var campo = document.getElementById('valor-pago');
+    if (forma !== 'Dinheiro' && itensAtuais.length > 0) {
+        campo.value = totalGeral.toFixed(2); campo.readOnly = true;
+    } else if (forma === 'Dinheiro') {
+        campo.readOnly = false;
+        if (campo.value == totalGeral.toFixed(2)) campo.value = '';
+    } else { campo.value = ''; }
+    calcularTrocoAutomatico();
+}
+
+function calcularTrocoAutomatico() {
+    var campo = document.getElementById('valor-pago');
+    var div   = document.getElementById('resultado');
+    var forma = document.getElementById('forma-pagamento').value;
+    var pago  = parseFloat(campo.value);
+    if (itensAtuais.length === 0 || isNaN(pago) || campo.value.trim() === '') { div.style.display = 'none'; return; }
+    div.style.display = 'block';
+    if (forma !== 'Dinheiro') {
+        div.style.borderLeftColor = '#007bff'; div.style.color = '#004085';
+        div.innerHTML = 'Pagamento via ' + forma + '<br><strong>Sem troco.</strong>'; return;
+    }
+    if (pago < totalGeral) {
+        div.style.borderLeftColor = '#dc3545'; div.style.color = '#721c24';
+        div.innerHTML = 'Faltam R$ ' + (totalGeral - pago).toFixed(2);
+    } else {
+        div.style.borderLeftColor = '#28a745'; div.style.color = '#155724';
+        div.innerHTML = 'Troco: R$ ' + (pago - totalGeral).toFixed(2);
+    }
+}
+
+function finalizarCompraFrenteCaixa() {
+    if (itensAtuais.length === 0) return;
+    var forma = document.getElementById('forma-pagamento').value;
+    var pago  = parseFloat(document.getElementById('valor-pago').value);
+    if (isNaN(pago) || pago < totalGeral) { alert('Valor insuficiente!'); return; }
+    salvarMovimentacao({ descricao: 'Venda Caixa (' + forma + ')', tipo: 'Entrada', valor: totalGeral, formaPagamento: forma })
+        .then(function() { resetarCalculadoraAtual(); alert('Venda Finalizada!'); });
+}
+
+function realizarRetiradaFrenteCaixa() {
+    var v = prompt('Valor da sangria (R$):'); if (v === null) return;
+    var valor = parseFloat(v.replace(',', '.')); if (isNaN(valor) || valor <= 0) return;
+    var motivo = prompt('Motivo da sangria:');
+    salvarMovimentacao({ descricao: motivo ? 'Sangria: ' + motivo : 'Sangria de Caixa', tipo: 'Saída', valor: valor });
+}
+
+function realizarDevolucaoFrenteCaixa() {
+    if (prompt('Senha Master Admin:') !== getSenhaAdministrador()) { alert('Senha incorreta!'); return; }
+    var v = prompt('Valor devolvido (R$):'); if (!v) return;
+    var valor = parseFloat(v.replace(',', '.'));
+    var motivo = prompt('Motivo da devolução:');
+    salvarMovimentacao({ descricao: '↩️ Devolução: ' + (motivo || 'Geral'), tipo: 'Saída', valor: valor });
+}
+
+function realizarDescontoFrenteCaixa() {
+    if (itensAtuais.length === 0) return;
+    if (prompt('Senha Master Admin:') !== getSenhaAdministrador()) { alert('Senha incorreta!'); return; }
+    var v = prompt('Valor do desconto (R$):'); if (!v) return;
+    var valor = parseFloat(v.replace(',', '.'));
+    var motivo = prompt('Motivo do desconto:');
+    descontoAplicado = valor;
+    salvarMovimentacao({ descricao: motivo || 'Geral', tipo: 'Desconto', valor: valor });
+    recalcularListaEFiltrar();
+}
+
+function registrarLancamentoManual() {
+    var desc  = document.getElementById('fluxo-descricao');
+    var tipo  = document.getElementById('fluxo-tipo').value;
+    var valor = parseFloat(document.getElementById('fluxo-valor').value);
+    if (!desc.value || isNaN(valor)) return;
+    salvarMovimentacao({ descricao: desc.value, tipo: tipo, valor: valor });
+    desc.value = ''; document.getElementById('fluxo-valor').value = '';
+}
+
+function deletarMovimentacaoCaixa(docId) {
+    if (prompt('Senha Master Admin:') !== getSenhaAdministrador()) { alert('Senha incorreta!'); return; }
+    db.collection('lojas').doc(lojaId).collection('movimentacoes').doc(docId).delete();
+}
+
+function imprimirExtratoCompleto() { window.print(); }
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function atualizarFluxoCaixa() {
+    var ent = 0; var sai = 0;
+    var c = document.getElementById('lista-movimentacoes-caixa'); c.innerHTML = '';
+    movimentacoesCaixa.forEach(function(m) {
+        if (m.tipo === 'Entrada') ent += m.valor; else sai += m.valor;
+        var cor = m.tipo === 'Entrada' ? 'color:#28a745' : 'color:#dc3545';
+        var div = document.createElement('div'); div.className = 'manage-item';
+        div.innerHTML =
+            '<div><span style="font-weight:bold;' + cor + '">[' + m.tipo.toUpperCase() + ']</span> <strong>' + m.descricao + '</strong>' +
+            '<div style="font-size:11px;color:#94a3b8">' + (m.data || '') + (m.operadorEmail ? ' · ' + m.operadorEmail : '') + '</div></div>' +
+            '<div><span style="font-weight:bold;' + cor + '">' + (m.tipo === 'Entrada' ? '+' : '-') + ' R$ ' + m.valor.toFixed(2) + '</span> ' +
+            '<button class="btn-delete" style="padding:2px 5px" onclick="deletarMovimentacaoCaixa(\'' + m.id + '\')">X</button></div>';
+        c.appendChild(div);
+    });
+    document.getElementById('txt-total-entradas').innerText = ent.toFixed(2);
+    document.getElementById('txt-total-saidas').innerText   = sai.toFixed(2);
+    document.getElementById('txt-saldo-caixa').innerText    = (ent - sai).toFixed(2);
+}
+
+function atualizarAbaDescontos() {
+    var total = 0;
+    var c = document.getElementById('lista-exclusiva-descontos'); c.innerHTML = '';
+    descontosConcedidos.forEach(function(d) {
+        total += d.valor;
+        var div = document.createElement('div'); div.className = 'manage-item';
+        div.innerHTML = '<div><strong>Motivo: ' + d.descricao + '</strong><div style="font-size:11px;color:#94a3b8">' + (d.data || '') + '</div></div>' +
+            '<span style="font-weight:bold;color:#17a2b8">R$ ' + d.valor.toFixed(2) + '</span>';
+        c.appendChild(div);
+    });
+    document.getElementById('txt-total-descontos-aba').innerText = total.toFixed(2);
+}
+
+// ── ABAS ──────────────────────────────────────────────────────────────────────
+function switchTab(t) {
+    ['caixa','fluxo','descontos','operadores','config'].forEach(function(x) {
+        document.getElementById('aba-' + x).classList.remove('active');
+        document.getElementById('btn-tab-' + x).classList.remove('active');
+    });
+    document.getElementById('aba-' + t).classList.add('active');
+    document.getElementById('btn-tab-' + t).classList.add('active');
+    if (t === 'fluxo')      atualizarFluxoCaixa();
+    if (t === 'descontos')  atualizarAbaDescontos();
+    if (t === 'operadores') atualizarListaOperadores();
+}
+
+// ── RESETAR CAIXA ─────────────────────────────────────────────────────────────
+function resetarCalculadoraAtual() {
+    totalGeral = 0; descontoAplicado = 0; itensAtuais = [];
+    document.getElementById('valor-total').innerText = '0.00';
+    document.getElementById('lista-itens').innerHTML = '';
+    document.getElementById('valor-pago').value = '';
+    document.getElementById('forma-pagamento').value = 'Dinheiro';
+    document.getElementById('valor-pago').readOnly = false;
+    document.getElementById('resultado').style.display = 'none';
+    document.getElementById('btn-salvar').disabled = true;
+    var qtd = document.getElementById('quantidade');
+    if (qtd) qtd.value = '1';
+}
+</script>
+</body>
+</html>
